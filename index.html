@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Output Critique Lab</title>
+<!--
+  AI Output Critique Lab
+  Author: Marc Watkins
+  License: Creative Commons Attribution 4.0 (CC BY 4.0)
+  Built with AI assistance.
+  Single self-contained file: no external libraries, no fonts loaded from CDN,
+  no data collected, stored, or transmitted. All work stays in the browser.
+  Designed to embed in Blackboard and host on GitHub Pages.
+-->
+<style>
+  :root{
+    /* University of Mississippi brand palette */
+    --um-red:#CE1126;        /* Primary red */
+    --um-red-dark:#A50D1E;
+    --um-navy:#14213D;       /* Navy blue */
+    --um-navy-light:#21345C;
+    --um-powder:#88ABDA;     /* Secondary powder blue */
+    --um-light:#F4F6FA;
+    --um-border:#D5DBE6;
+    --um-text:#1B2233;
+    --um-muted:#5A6378;
+    --white:#FFFFFF;
+    /* Brand uses Gotham (display) + Bembo (text); these web-safe stacks approximate them. */
+    --font-display:"Gotham","Montserrat","Helvetica Neue",Arial,sans-serif;
+    --font-body:"Bembo","Georgia","Times New Roman",serif;
+    --font-ui:"Helvetica Neue",Arial,sans-serif;
+    --radius:10px;
+    --shadow:0 2px 10px rgba(20,33,61,.08);
+  }
+
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;
+    background:var(--um-light);
+    color:var(--um-text);
+    font-family:var(--font-body);
+    font-size:17px;
+    line-height:1.6;
+  }
+  .wrap{max-width:860px;margin:0 auto;padding:0 16px 48px;}
+
+  /* Header */
+  header.masthead{
+    background:var(--um-navy);
+    color:var(--white);
+    border-bottom:6px solid var(--um-red);
+  }
+  .masthead-inner{max-width:860px;margin:0 auto;padding:22px 16px;}
+  .eyebrow{
+    font-family:var(--font-ui);
+    text-transform:uppercase;
+    letter-spacing:.12em;
+    font-size:.72rem;
+    font-weight:700;
+    color:var(--um-powder);
+    margin:0 0 6px;
+  }
+  h1{
+    font-family:var(--font-display);
+    font-weight:800;
+    font-size:1.9rem;
+    line-height:1.15;
+    margin:0;
+    letter-spacing:.01em;
+  }
+  .masthead p.lede{
+    font-family:var(--font-ui);
+    margin:10px 0 0;
+    font-size:1rem;
+    color:#E4EAF4;
+    max-width:62ch;
+  }
+
+  /* Steps / sections */
+  section.card{
+    background:var(--white);
+    border:1px solid var(--um-border);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:20px 20px 22px;
+    margin-top:22px;
+  }
+  .card > h2{
+    font-family:var(--font-display);
+    font-size:1.2rem;
+    color:var(--um-navy);
+    margin:0 0 4px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .card > p.hint{
+    font-family:var(--font-ui);
+    color:var(--um-muted);
+    font-size:.92rem;
+    margin:0 0 14px;
+  }
+  .step-num{
+    flex:0 0 auto;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:30px;height:30px;
+    border-radius:50%;
+    background:var(--um-red);
+    color:var(--white);
+    font-family:var(--font-ui);
+    font-weight:700;
+    font-size:.95rem;
+  }
+  .icon{flex:0 0 auto;color:var(--um-red);}
+  .card > h2 .icon{color:var(--um-red);}
+
+  label{
+    display:block;
+    font-family:var(--font-ui);
+    font-weight:700;
+    font-size:.95rem;
+    color:var(--um-navy);
+    margin:16px 0 6px;
+  }
+  label .label-icon{
+    vertical-align:-3px;
+    margin-right:7px;
+    color:var(--um-red);
+  }
+  .field-help{
+    display:block;
+    font-family:var(--font-ui);
+    font-weight:400;
+    font-size:.84rem;
+    color:var(--um-muted);
+    margin-top:2px;
+  }
+  textarea,input[type=text],select{
+    width:100%;
+    font-family:var(--font-ui);
+    font-size:1rem;
+    color:var(--um-text);
+    padding:10px 12px;
+    border:1px solid var(--um-border);
+    border-radius:8px;
+    background:var(--white);
+    resize:vertical;
+  }
+  textarea{min-height:90px;line-height:1.5;}
+  textarea:focus,input:focus,select:focus,button:focus-visible{
+    outline:3px solid var(--um-powder);
+    outline-offset:1px;
+    border-color:var(--um-navy);
+  }
+
+  fieldset{
+    border:1px solid var(--um-border);
+    border-radius:8px;
+    margin:16px 0 0;
+    padding:12px 14px 14px;
+  }
+  legend{
+    font-family:var(--font-ui);
+    font-weight:700;
+    font-size:.95rem;
+    color:var(--um-navy);
+    padding:0 6px;
+  }
+  .scale{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-top:8px;
+  }
+  .scale label{
+    margin:0;
+    font-weight:400;
+    font-size:.9rem;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    background:var(--um-light);
+    border:1px solid var(--um-border);
+    border-radius:20px;
+    padding:6px 12px;
+    cursor:pointer;
+  }
+  .scale input{accent-color:var(--um-red);margin:0;}
+  .scale label:focus-within{outline:3px solid var(--um-powder);}
+
+  /* Buttons */
+  .btn-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px;}
+  button{
+    font-family:var(--font-ui);
+    font-size:1rem;
+    font-weight:700;
+    cursor:pointer;
+    border-radius:8px;
+    border:2px solid transparent;
+    padding:12px 20px;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+  }
+  .btn-primary{background:var(--um-red);color:var(--white);}
+  .btn-primary:hover{background:var(--um-red-dark);}
+  .btn-secondary{background:var(--white);color:var(--um-navy);border-color:var(--um-navy);}
+  .btn-secondary:hover{background:var(--um-light);}
+  .btn-copy{background:var(--um-navy);color:var(--white);}
+  .btn-copy:hover{background:var(--um-navy-light);}
+
+  /* Output */
+  #outputCard{display:none;}
+  #outputCard.show{display:block;}
+  #critiqueOutput{
+    width:100%;
+    min-height:260px;
+    font-family:var(--font-ui);
+    font-size:.96rem;
+    line-height:1.55;
+    white-space:pre-wrap;
+    border:1px solid var(--um-border);
+    border-radius:8px;
+    background:var(--um-light);
+    padding:14px;
+  }
+  .copy-status{
+    font-family:var(--font-ui);
+    font-size:.9rem;
+    color:var(--um-red);
+    font-weight:700;
+    margin-left:4px;
+    min-height:1.2em;
+  }
+
+  /* Attribution */
+  footer.attrib{
+    margin-top:30px;
+    padding:18px 20px;
+    background:var(--um-navy);
+    color:#E4EAF4;
+    border-radius:var(--radius);
+    font-family:var(--font-ui);
+    font-size:.85rem;
+    line-height:1.55;
+  }
+  footer.attrib a{color:var(--um-powder);}
+  .ai-badge{
+    display:inline-block;
+    font-weight:700;
+    background:var(--um-red);
+    color:var(--white);
+    padding:2px 8px;
+    border-radius:4px;
+    font-size:.78rem;
+    letter-spacing:.04em;
+    margin-bottom:8px;
+  }
+
+  .skip-link{
+    position:absolute;left:-999px;top:auto;
+    background:var(--white);color:var(--um-navy);
+    padding:8px 14px;border-radius:6px;z-index:10;
+    font-family:var(--font-ui);font-weight:700;
+  }
+  .skip-link:focus{left:8px;top:8px;}
+
+  @media (max-width:560px){
+    body{font-size:16px;}
+    h1{font-size:1.5rem;}
+    .btn-row button{flex:1 1 100%;justify-content:center;}
+  }
+  @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto;}}
+
+  /* Print: show only the generated critique as a clean document */
+  @media print{
+    body{background:#fff;font-size:12pt;}
+    header.masthead, .card:not(#outputCard), .btn-row, .skip-link, .copy-status{display:none !important;}
+    #outputCard{box-shadow:none;border:none;padding:0;}
+    #outputCard .hint{display:none;}
+    #outputCard h2 .step-num{display:none;}
+    #critiqueOutput{
+      border:none;background:#fff;padding:0;min-height:0;
+      font-family:var(--font-ui);white-space:pre-wrap;
+      color:#000;
+    }
+    footer.attrib{background:#fff;color:#000;border:1px solid #000;margin-top:18pt;font-size:9pt;}
+    footer.attrib a{color:#000;}
+    .ai-badge{background:#fff;color:#000;border:1px solid #000;}
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to activity</a>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="eyebrow">University of Mississippi &middot; Critical AI Literacy</p>
+    <h1>AI Output Critique Lab</h1>
+    <p class="lede">Evaluate an AI-generated answer about technology, media, or culture. Work through each lens, then generate a copyable critique to submit or revise.</p>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+
+  <!-- STEP 1: The artifact -->
+  <section class="card" aria-labelledby="s1">
+    <h2 id="s1"><span class="step-num" aria-hidden="true">1</span>The AI answer you are evaluating</h2>
+    <p class="hint">Paste the AI-generated response and a little context. Nothing here leaves your browser.</p>
+
+    <label for="topic">
+      <svg class="label-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      Topic or subject area
+    </label>
+    <input type="text" id="topic" placeholder="e.g., social media's effect on local journalism">
+
+    <label for="prompt">
+      <svg class="label-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      The prompt given to the AI
+      <span class="field-help">What was the AI actually asked to do?</span>
+    </label>
+    <textarea id="prompt" placeholder="Paste or summarize the prompt..."></textarea>
+
+    <label for="aitext">
+      <svg class="label-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+      The AI-generated answer
+      <span class="field-help">Paste the full text you are critiquing.</span>
+    </label>
+    <textarea id="aitext" placeholder="Paste the AI's answer here..." style="min-height:150px;"></textarea>
+  </section>
+
+  <!-- STEP 2: Critique lenses -->
+  <section class="card" aria-labelledby="s2">
+    <h2 id="s2"><span class="step-num" aria-hidden="true">2</span>Apply the critique lenses</h2>
+    <p class="hint">Rate each dimension and explain your reasoning with specific evidence from the text.</p>
+
+    <!-- Accuracy -->
+    <label for="accuracy">
+      <svg class="label-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4 12 14.01l-3-3"/></svg>
+      Accuracy
+      <span class="field-help">Are the claims, facts, dates, and names correct? Note anything you could not verify.</span>
+    </label>
+    <textarea id="accuracy" placeholder="What is accurate? What is wrong, unverifiable, or possibly fabricated?"></textarea>
+    <fieldset>
+      <legend>Accuracy rating</legend>
+      <div class="scale" role="radiogroup" aria-label="Accuracy rating">
+        <label><input type="radio" name="r_accuracy" value="strong">Strong</label>
+        <label><input type="radio" name="r_accuracy" value="mixed">Mixed</label>
+        <label><input type="radio" name="r_accuracy" value="weak">Weak</label>
+      </div>
+    </fieldset>
+
+    <!-- Missing context -->
+    <label for="context">
+      <svg class="label-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+      Missing context
+      <span class="field-help">What background, history, or perspective is left out that a reader would need?</span>
+    </label>
+    <textarea id="context" placeholder="What's missing? What would a knowledgeable reader notice is absent?"></textarea>
+
+    <!-- Assumptions -->
+    <label for="assumptions">
+      <svg class="label-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44A2.5 2.5 0 0 1 4 17.5"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44A2.5 2.5 0 0 0 20 17.5"/></svg>
+      Assumptions
+      <span class="field-help">What does the answer take for granted about the audience, situation, or values?</span>
+    </label>
+    <textarea id="assumptions" placeholder="What unstated assumptions shape this answer?"></textarea>
+
+    <!-- Bias -->
+    <label for="bias">
+      <svg class="label-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v18M5 7l14 0M7 7l-3 7a4 4 0 0 0 8 0zM17 7l-3 7a4 4 0 0 0 8 0z"/></svg>
+      Bias &amp; framing
+      <span class="field-help">Whose viewpoint dominates? Is the framing balanced, slanted, or culturally narrow?</span>
+    </label>
+    <textarea id="bias" placeholder="What bias, framing, or perspective imbalance do you detect?"></textarea>
+    <fieldset>
+      <legend>Bias level</legend>
+      <div class="scale" role="radiogroup" aria-label="Bias level">
+        <label><input type="radio" name="r_bias" value="balanced">Balanced</label>
+        <label><input type="radio" name="r_bias" value="some">Some slant</label>
+        <label><input type="radio" name="r_bias" value="strong">Strong slant</label>
+      </div>
+    </fieldset>
+
+    <!-- Style -->
+    <label for="style">
+      <svg class="label-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>
+      Style &amp; tone
+      <span class="field-help">Is it clear, repetitive, vague, overconfident, or generic? How does it read?</span>
+    </label>
+    <textarea id="style" placeholder="Describe the writing quality, tone, and any AI 'tells.'"></textarea>
+
+    <!-- Evidence -->
+    <label for="evidence">
+      <svg class="label-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>
+      Evidence &amp; sources
+      <span class="field-help">Are claims supported? Are sources cited, real, and relevant?</span>
+    </label>
+    <textarea id="evidence" placeholder="What evidence is offered? Is it sufficient, missing, or unverifiable?"></textarea>
+    <fieldset>
+      <legend>Evidence quality</legend>
+      <div class="scale" role="radiogroup" aria-label="Evidence quality">
+        <label><input type="radio" name="r_evidence" value="well">Well-supported</label>
+        <label><input type="radio" name="r_evidence" value="thin">Thin</label>
+        <label><input type="radio" name="r_evidence" value="none">No real sources</label>
+      </div>
+    </fieldset>
+
+    <!-- Human revision -->
+    <label for="revision">
+      <svg class="label-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+      What a human revision should add
+      <span class="field-help">If you rewrote this, what would you fix, add, verify, or reframe?</span>
+    </label>
+    <textarea id="revision" placeholder="Name the concrete changes a human editor should make."></textarea>
+  </section>
+
+  <!-- STEP 3: Generate -->
+  <section class="card" aria-labelledby="s3">
+    <h2 id="s3"><span class="step-num" aria-hidden="true">3</span>Generate your critique</h2>
+    <p class="hint">Builds a formatted critique from your responses. You can edit it before copying.</p>
+    <div class="btn-row">
+      <button type="button" class="btn-primary" id="genBtn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 3v4M3 5h4M6 17v4M4 19h4M13 3l2.5 6.5L22 12l-6.5 2.5L13 21l-2.5-6.5L4 12l6.5-2.5z"/></svg>
+        Generate critique
+      </button>
+      <button type="button" class="btn-secondary" id="clearBtn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        Clear all
+      </button>
+    </div>
+  </section>
+
+  <!-- OUTPUT -->
+  <section class="card" id="outputCard" aria-labelledby="s4" aria-live="polite">
+    <h2 id="s4"><span class="step-num" aria-hidden="true">4</span>Your critique response</h2>
+    <p class="hint">Review and edit, then copy to paste into Blackboard, a document, or email.</p>
+    <label for="critiqueOutput" class="sr-only" style="position:absolute;left:-999px;">Generated critique text (editable)</label>
+    <textarea id="critiqueOutput" aria-label="Generated critique text, editable"></textarea>
+    <div class="btn-row">
+      <button type="button" class="btn-copy" id="copyBtn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        Copy to clipboard
+      </button>
+      <button type="button" class="btn-secondary" id="downloadBtn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>
+        Download .txt
+      </button>
+      <button type="button" class="btn-secondary" id="printBtn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>
+        Print / Save as PDF
+      </button>
+      <span class="copy-status" id="copyStatus" role="status" aria-live="polite"></span>
+    </div>
+  </section>
+
+  <footer class="attrib">
+    <span class="ai-badge">AI-ASSISTED</span><br>
+    This activity was built with the assistance of AI (a large language model) and authored by
+    <strong>Marc Watkins</strong>. Students using it should remember that AI output requires human
+    verification and judgment.<br><br>
+    &copy; Marc Watkins. Licensed under a
+    <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">Creative Commons Attribution 4.0 International License (CC BY 4.0)</a>.
+    You are free to share and adapt with attribution.<br><br>
+    <em>Privacy:</em> This page runs entirely in your browser. No data is collected, stored, or transmitted.
+  </footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  function val(id){ var el=document.getElementById(id); return el ? el.value.trim() : ""; }
+  function radio(name){
+    var els=document.getElementsByName(name);
+    for(var i=0;i<els.length;i++){ if(els[i].checked) return els[i].value; }
+    return "";
+  }
+  function block(title, body){
+    if(!body) body="(not addressed)";
+    return title + "\n" + body + "\n\n";
+  }
+  function rated(value){ return value ? " [rating: " + value + "]" : ""; }
+
+  document.getElementById("genBtn").addEventListener("click", function(){
+    var topic = val("topic");
+    var out = "AI OUTPUT CRITIQUE\n";
+    out += "==================\n\n";
+    out += "Topic: " + (topic || "(unspecified)") + "\n";
+    out += "Prompt given to the AI: " + (val("prompt") || "(unspecified)") + "\n\n";
+
+    out += "----- CRITIQUE -----\n\n";
+    out += block("1. ACCURACY" + rated(radio("r_accuracy")) + ":", val("accuracy"));
+    out += block("2. MISSING CONTEXT:", val("context"));
+    out += block("3. ASSUMPTIONS:", val("assumptions"));
+    out += block("4. BIAS & FRAMING" + rated(radio("r_bias")) + ":", val("bias"));
+    out += block("5. STYLE & TONE:", val("style"));
+    out += block("6. EVIDENCE & SOURCES" + rated(radio("r_evidence")) + ":", val("evidence"));
+    out += block("7. WHAT A HUMAN REVISION SHOULD ADD:", val("revision"));
+
+    out += "----- SUMMARY JUDGMENT -----\n";
+    out += "Overall, this AI answer is best described as: ";
+    var acc=radio("r_accuracy"), ev=radio("r_evidence"), bi=radio("r_bias");
+    var flags=[];
+    if(acc==="weak") flags.push("accuracy concerns");
+    if(ev==="none"||ev==="thin") flags.push("weak sourcing");
+    if(bi==="strong") flags.push("notable bias");
+    if(flags.length===0){
+      out += "reasonably sound but still in need of human verification.\n";
+    } else {
+      out += "requiring significant human revision due to " + flags.join(", ") + ".\n";
+    }
+
+    var ta=document.getElementById("critiqueOutput");
+    ta.value=out;
+    var card=document.getElementById("outputCard");
+    card.classList.add("show");
+    card.scrollIntoView({behavior:"smooth", block:"start"});
+    document.getElementById("copyStatus").textContent="";
+  });
+
+  document.getElementById("clearBtn").addEventListener("click", function(){
+    if(!confirm("Clear all responses on this page?")) return;
+    var fields=["topic","prompt","aitext","accuracy","context","assumptions","bias","style","evidence","revision","critiqueOutput"];
+    fields.forEach(function(id){ var el=document.getElementById(id); if(el) el.value=""; });
+    var radios=document.querySelectorAll("input[type=radio]");
+    radios.forEach(function(r){ r.checked=false; });
+    document.getElementById("outputCard").classList.remove("show");
+    document.getElementById("copyStatus").textContent="";
+    document.getElementById("topic").focus();
+  });
+
+  document.getElementById("copyBtn").addEventListener("click", function(){
+    var ta=document.getElementById("critiqueOutput");
+    var status=document.getElementById("copyStatus");
+    var text=ta.value;
+    if(!text){ status.textContent="Nothing to copy yet."; return; }
+
+    function fallback(){
+      ta.focus(); ta.select();
+      try{
+        var ok=document.execCommand("copy");
+        status.textContent = ok ? "Copied to clipboard." : "Select the text and copy manually.";
+      }catch(e){
+        status.textContent="Select the text and copy manually.";
+      }
+      window.getSelection && window.getSelection().removeAllRanges();
+    }
+
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){
+        status.textContent="Copied to clipboard.";
+      }).catch(fallback);
+    } else {
+      fallback();
+    }
+  });
+
+  document.getElementById("downloadBtn").addEventListener("click", function(){
+    var text=document.getElementById("critiqueOutput").value;
+    var status=document.getElementById("copyStatus");
+    if(!text){ status.textContent="Nothing to download yet."; return; }
+    var topic=val("topic").replace(/[^a-z0-9]+/gi,"-").replace(/^-+|-+$/g,"").toLowerCase();
+    var stamp=new Date().toISOString().slice(0,10);
+    var name="ai-critique" + (topic ? "-" + topic : "") + "-" + stamp + ".txt";
+    var blob=new Blob([text], {type:"text/plain;charset=utf-8"});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement("a");
+    a.href=url; a.download=name;
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    status.textContent="Downloaded " + name;
+  });
+
+  document.getElementById("printBtn").addEventListener("click", function(){
+    var text=document.getElementById("critiqueOutput").value;
+    var status=document.getElementById("copyStatus");
+    if(!text){ status.textContent="Generate a critique before printing."; return; }
+    window.print();
+  });
+})();
+</script>
+</body>
+</html>
